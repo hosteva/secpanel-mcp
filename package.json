@@ -1,10 +1,19 @@
 {
   "name": "@hosteva/secpanel-mcp",
-  "version": "1.1.2",
-  "description": "Hosteva SecPanel Official Model Context Protocol (MCP) Security Server",
+  "version": "1.2.0",
+  "description": "Official Hosteva SecPanel MCP (Model Context Protocol) Server & Instant Project Dependency Vulnerability Scanner",
   "main": "index.js",
   "bin": {
-    "hosteva-secpanel-mcp": "./index.js"
+    "hosteva-secpanel-mcp": "./index.js",
+    "secpanel-scan": "./index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hosteva/secpanel-mcp.git"
+  },
+  "homepage": "https://secpanel.hosteva.net",
+  "bugs": {
+    "url": "https://github.com/hosteva/secpanel-mcp/issues"
   },
   "keywords": [
     "mcp",
@@ -12,10 +21,20 @@
     "security",
     "cve",
     "vulnerabilities",
+    "epss",
+    "cisa-kev",
     "ai-agent",
-    "hosteva"
+    "antigravity",
+    "cursor",
+    "claude",
+    "hosteva",
+    "sca",
+    "dependency-scanner",
+    "zero-code-modification"
   ],
-  "author": "Hosteva Security Team",
-  "license": "MIT"
+  "author": "Hosteva Security Team <security@hosteva.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }
-
