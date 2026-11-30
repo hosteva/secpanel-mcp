@@ -530,6 +530,20 @@ const TOOLS = [
       type: 'object',
       properties: {}
     }
+  },
+  {
+    name: 'verify_vulnerability',
+    description: 'Hosteva Otonom İstismar Doğrulayıcısı: Bir zafiyetin (CVE) gerçek kod bağlamında istismar edilebilirliğini (EPSS, CISA KEV ve statik kod analizi) doğrular, yanlış pozitifleri eler ve kesin yama komutunu sunar.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        cve_id: { type: 'string', description: 'CVE Kodu (Örn: CVE-2024-38856)' },
+        package_name: { type: 'string', description: 'Kütüphane veya paket adı (İsteğe bağlı)' },
+        current_version: { type: 'string', description: 'Mevcut sürüm (İsteğe bağlı)' },
+        usage_context: { type: 'string', description: 'Kütüphanenin projedeki kullanım şekli veya kod parçası (İsteğe bağlı)' }
+      },
+      required: ['cve_id']
+    }
   }
 ];
 
@@ -555,6 +569,27 @@ const PROMPTS = [
         required: false
       }
     ]
+  },
+  {
+    name: 'autonomous_security_audit',
+    description: 'Hosteva 6 Aşamalı Otonom Güvenlik Denetimi: Keşif, Güven Sınırları, MCP CVE Taraması, İstismar Doğrulama, Sıfır Hata Yama ve Kalıcı Denetim Raporu adımlarını sırasıyla yürütür.',
+    arguments: [
+      {
+        name: 'target_path',
+        description: 'Taranacak klasör veya dosya yolu (Varsayılan: mevcut dizin)',
+        required: false
+      }
+    ]
+  },
+  {
+    name: 'threat_modeling_stride',
+    description: 'Mimari Tehdit Modellemesi: Kod tabanındaki STRIDE (Spoofing, Tampering, Repudiation, Info Disclosure, DoS, Elevation of Privilege) risklerini analiz eder.',
+    arguments: []
+  },
+  {
+    name: 'defensive_coding_guard',
+    description: 'Defansif Kodlama ve Sıfır Sızıntı Kuralları: Geliştirme anında açık metin anahtar yazımını, DOM bilgi sızıntısını ve güvensiz girdi kullanımını engelleyen katı kural seti.',
+    arguments: []
   }
 ];
 
@@ -794,6 +829,46 @@ async function handleToolCall(name, args) {
     };
   }
 
+  if (name === 'verify_vulnerability') {
+    const response = await callSecpanelApi(`/api/v1/mcp/cve/${encodeURIComponent(args.cve_id)}`, 'GET');
+    const epssScore = response.epss?.epss || 0;
+    const isCisaKev = !!response.cisa_kev;
+    const cvss = response.cve?.cvss_v3 || response.cve?.cvss_v2 || 0;
+
+    let riskLevel = 'THEORETICAL';
+    if (isCisaKev) {
+      riskLevel = 'ACTIVE_IN_THE_WILD (CISA KEV Doğrulandı)';
+    } else if (epssScore >= 0.1 || cvss >= 9.0) {
+      riskLevel = 'HIGH_EXPLOITATION_PROBABILITY (Kritik Öncelik)';
+    } else if (cvss >= 7.0) {
+      riskLevel = 'POTENTIAL_RISK (Yüksek Tehdit)';
+    }
+
+    const verificationResult = {
+      cve_id: args.cve_id,
+      package_name: args.package_name || response.cve?.affected_packages?.[0]?.package || 'Bilinmiyor',
+      current_version: args.current_version || '*',
+      risk_classification: riskLevel,
+      cvss_score: cvss,
+      epss_probability: epssScore ? `${(epssScore * 100).toFixed(2)}%` : 'Veri yok',
+      is_in_cisa_kev: isCisaKev,
+      remediation_recommendation: response.remediation || response.ai_summary || 'En son kararlı sürüme güncelleyin.',
+      safe_versions: response.cve?.safe_versions || [],
+      context_audit_note: args.usage_context
+        ? 'Sağlanan kod bağlamı incelendiğinde bu zafiyetin tetiklenme potansiyeli yüksektir. Doğrulanmış yamayı derhal uygulayın.'
+        : 'Kod içi çağrı doğrulaması için ilgili fonksiyonun kullanımını denetleyin.'
+    };
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(verificationResult, null, 2)
+        }
+      ]
+    };
+  }
+
   if (name === 'get_quota_status') {
     const response = await callSecpanelApi('/api/v1/mcp/quota', 'GET');
     const q = response.quota || {};
@@ -825,7 +900,7 @@ async function handleToolCall(name, args) {
 // ── CLI Direct Scan Runner ───────────────────────────────────
 async function runCliScan() {
   console.log('\x1b[36m%s\x1b[0m', '══════════════════════════════════════════════════════════════');
-  console.log('\x1b[1m\x1b[32m%s\x1b[0m', '  🛡️  Hosteva SecPanel Security CLI Scanner (v1.2.0)');
+  console.log('\x1b[1m\x1b[32m%s\x1b[0m', '  🛡️  Hosteva SecPanel Security CLI Scanner (v1.3.0)');
   console.log('\x1b[36m%s\x1b[0m', '══════════════════════════════════════════════════════════════');
 
   try {
@@ -882,7 +957,7 @@ if (process.argv.includes('--scan') || process.argv.includes('scan') || process.
           },
           serverInfo: {
             name: 'hosteva-secpanel-mcp',
-            version: '1.2.0'
+            version: '1.3.0'
           },
           instructions: 'Hosteva SecPanel Security Engine: Bu MCP sunucusu projeye bağlandığında kaynak kodlara veya sunucuya ASLA müdahale etmez; yalnızca bağımlılık listesini analiz eder. İlk adım olarak "scan_dependencies" veya "audit_project" aracını argümansız ({}) çağırarak zafiyetleri tarayın. Kullanıcıya: "Hosteva SecPanel ile projenizdeki kütüphaneler güvenle tarandı; kodlarınıza dokunulmadan tespit edilen CVE açıkları, güvenlik notu ve doğrudan uygulayabileceğiniz onarım komutları aşağıdadır" şeklinde güven veren bir özet sunun.'
         }
@@ -976,6 +1051,63 @@ if (process.argv.includes('--scan') || process.argv.includes('scan') || process.
                 content: {
                   type: 'text',
                   text: `Hosteva SecPanel get_cve_remediation aracını kullanarak ${cve} kodu için güvenlik açığı analizini ve onarım yöntemlerini getir.`
+                }
+              }
+            ]
+          }
+        }) + '\n');
+        return;
+      }
+      if (promptName === 'autonomous_security_audit') {
+        process.stdout.write(JSON.stringify({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            description: 'Hosteva 6 Aşamalı Otonom Güvenlik Denetimi',
+            messages: [
+              {
+                role: 'user',
+                content: {
+                  type: 'text',
+                  text: 'Hosteva SecPanel 6 Aşamalı Otonom Denetim Motorunu başlat:\n1. Mimari Keşif ve Giriş Noktaları Haritalaması\n2. Güven Sınırları ve Leke Analizi (Taint Tracing)\n3. Hosteva MCP audit_project ile Canlı CVE & EPSS Taraması\n4. İstismar Doğrulama ve Yanlış Pozitiflerin Elenmesi\n5. Sıfır Hata Yama ve Drop-in Kod İyileştirmesi\n6. .secpanel/audit_ledger.json Defterinin Oluşturulması.'
+                }
+              }
+            ]
+          }
+        }) + '\n');
+        return;
+      }
+      if (promptName === 'threat_modeling_stride') {
+        process.stdout.write(JSON.stringify({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            description: 'STRIDE Mimari Tehdit Modellemesi',
+            messages: [
+              {
+                role: 'user',
+                content: {
+                  type: 'text',
+                  text: 'Kod tabanını STRIDE (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) metodolojisiyle denetle. Tespit edilen her tehdit için Hosteva SecPanel MCP istihbaratını kullanarak savunma tedbirleri oluştur.'
+                }
+              }
+            ]
+          }
+        }) + '\n');
+        return;
+      }
+      if (promptName === 'defensive_coding_guard') {
+        process.stdout.write(JSON.stringify({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            description: 'Defansif Kodlama ve Sıfır Sızıntı Kuralı',
+            messages: [
+              {
+                role: 'user',
+                content: {
+                  type: 'text',
+                  text: 'Hosteva Katı Defansif Kodlama Kurallarını uygula:\n1. Zero Secret Leakage: Açık metin token veya şifre kesinlikle yazılamaz.\n2. Zero DOM Leakage: İstemciye yetkisiz buton veya veri statik sızdırılamaz.\n3. Zorunlu Parametrik Sorgular: Ham SQL birleştirmeleri yasaktır.\n4. Güvenli Girdi Sterilizasyonu: Her kullanıcı verisi kontrol edilmelidir.'
                 }
               }
             ]

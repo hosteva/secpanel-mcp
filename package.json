@@ -1,7 +1,7 @@
 {
   "name": "@hosteva/secpanel-mcp",
-  "version": "1.2.0",
-  "description": "Official Hosteva SecPanel MCP (Model Context Protocol) Server & Instant Project Dependency Vulnerability Scanner",
+  "version": "1.3.0",
+  "description": "Hosteva SecPanel 5-in-1 Autonomous Security Framework & Model Context Protocol (MCP) Server",
   "main": "index.js",
   "bin": {
     "hosteva-secpanel-mcp": "./index.js",
@@ -30,7 +30,14 @@
     "hosteva",
     "sca",
     "dependency-scanner",
-    "zero-code-modification"
+    "zero-code-modification",
+    "autonomous-security",
+    "appsec",
+    "threat-modeling",
+    "stride",
+    "code-audit",
+    "owasp",
+    "zero-leakage"
   ],
   "author": "Hosteva Security Team <security@hosteva.com>",
   "license": "MIT",

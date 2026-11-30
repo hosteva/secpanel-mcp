@@ -1,45 +1,68 @@
-# 🛡️ Hosteva SecPanel MCP Server (`@hosteva/secpanel-mcp`)
+# 🛡️ Hosteva SecPanel: 5-in-1 Otonom Güvenlik & MCP Sunucusu
 
-[![npm version](https://img.shields.io/badge/version-1.2.0-blue.svg?style=flat-square)](https://github.com/hosteva/secpanel-mcp)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue.svg?style=flat-square)](https://github.com/hosteva/secpanel-mcp)
 [![MCP Protocol](https://img.shields.io/badge/MCP%20Protocol-2024--11--05-8A2BE2.svg?style=flat-square)](https://modelcontextprotocol.io/)
-[![Database](https://img.shields.io/badge/CVE%20Database-300%2C000%2B-orange.svg?style=flat-square)](https://secpanel.hosteva.net)
+[![Database](https://img.shields.io/badge/CVE%20Database-410%2C000%2B-orange.svg?style=flat-square)](https://secpanel.hosteva.net)
 [![Threat Intel](https://img.shields.io/badge/Intel-CISA%20KEV%20%7C%20EPSS%20v3-red.svg?style=flat-square)](https://secpanel.hosteva.net)
 [![Security Guarantee](https://img.shields.io/badge/Security-Zero%20Code%20Modification-success.svg?style=flat-square)](https://secpanel.hosteva.net)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=flat-square)](LICENSE)
 
-Official **Model Context Protocol (MCP)** server for **Hosteva SecPanel**. Seamlessly connects Cursor, Claude, Antigravity IDE, Windsurf, and VS Code with Hosteva's real-time 300,000+ vulnerability intelligence database, EPSS exploit predictions, CISA KEV active exploitation catalog, and instant AI remediation engine.
+**Hosteva SecPanel Resmi Model Context Protocol (MCP) Sunucusu ve 5'i 1 Arada Otonom Güvenlik Çerçevesi.**  
+Cursor, Claude Code, Antigravity IDE, Windsurf ve VS Code gibi yapay zeka kodlama ajanlarını doğrudan Hosteva'nın 410.000+ doğrulanmış CVE zafiyet kütüphanesi, EPSS sömürü olasılığı tahminleri, CISA KEV aktif tehdit kataloğu ve otonom yama motoruyla donatır.
 
 ---
 
-## 🔒 %100 Sıfır Kod Değişikliği ve Gizlilik Garantisi (Zero Code Modification Guarantee)
+## 🏛️ 5'i 1 Arada Otonom Güvenlik Çerçevesi (5-in-1 Architecture)
+
+Hosteva SecPanel, yapay zeka modellerini yüzeysel bir kodlayıcıdan **Kıdemli Uygulama Güvenliği (AppSec) Denetçisine** dönüştüren 5 temel sütuna sahiptir:
+
+1. **6 Aşamalı Otonom Denetim Motoru (`SKILL.md`):** Keşif, güven sınırları, leke analizi (taint tracing), canlı MCP CVE taraması, istismar doğrulama ve sıfır hata yama döngüsü.
+2. **Canlı STRIDE Tehdit Modellemesi:** Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service ve Elevation of Privilege tehditlerinin kod düzeyinde analizi.
+3. **Defansif Kodlama ve Sıfır Sızıntı Standartları (`.cursorrules` & Rules):** Açık metin token sızıntılarının (Zero Secret Leakage), istemci DOM yetki sızıntılarının (Zero DOM Leakage) ve güvensiz dinamik SQL sorgularının anında engellenmesi.
+4. **Kurumsal Uyumluluk Matrisi (OWASP & MITRE ATT&CK):** Tüm bulguların CVSS v3.1, EPSS ve CISA KEV istihbaratıyla doğrulanarak yanlış pozitiflerin (False Positives) elenmesi.
+5. **Ajan Savunması (Agent Hardening):** Prompt Injection ve zararlı komut yürütme girişimlerine karşı AI ajanının korunması.
+
+---
+
+## 🔒 %100 Sıfır Kod Değişikliği ve Gizlilik Garantisi
 
 > [!IMPORTANT]
 > **🛡️ KODLARINIZA, SUNUCUNUZA VEYA VERİ TABANINIZA ASLA DOKUNULMAZ:**
 > Hosteva SecPanel MCP servisi **kesinlikle salt-okunur (read-only)** bir güvenlik istihbarat köprüsüdür.
 >
-> 1. **Sıfır Kod Müdahalesi:** Proje dosyalarınızda, kaynak kodunuzda veya veritabanınızda hiçbir değişiklik yapılmaz ve sunucunuza müdahale edilmez.
+> 1. **Sıfır Kod Müdahalesi:** Proje dosyalarınızda, kaynak kodunuzda veya veritabanınızda onayınız olmadan hiçbir değişiklik yapılmaz.
 > 2. **Kaynak Kodu Karşıya Yüklenmez:** Projenizin kaynak kodları veya iş mantığı kesinlikle sunuculara iletilmez. Yalnızca kütüphane adı ve sürüm dizgileri (örneğin `axios@1.0.0` veya `guzzlehttp/guzzle@7.4.0`) şifreli TLS bağlantısıyla sorgulanır.
-> 3. **Tamamen Şeffaf ve Açık:** Güvenlik açıkları SecPanel havuzundan çekilir ve yapay zeka asistanınıza uygulanabilir güvenli terminal komutları halinde sunulur.
+> 3. **Tamamen Şeffaf ve Açık:** Güvenlik açıkları SecPanel havuzundan çekilir ve yapay zeka asistanınıza uygulanabilir güvenli kod yama diff'leri halinde sunulur.
 
 ---
 
-## 💬 İlk Prompt Rehberi (Quick Start Prompt)
+## 💬 İlk Prompt Rehberi (Quick Start Prompts)
 
-MCP sunucusunu IDE'nize ekledikten sonra, asistanınıza (Cursor Chat, Claude, Antigravity vb.) doğrudan şu promptu yapıştırarak tek tıkla projenizi taratabilirsiniz:
+MCP sunucusunu IDE'nize bağladıktan sonra, asistanınıza (Cursor Chat, Claude Code, Antigravity vb.) doğrudan şu komutları vererek otonom motoru çalıştırabilirsiniz:
 
+### 1. 6 Aşamalı Tam Güvenlik Denetimi
 ```text
-Hosteva SecPanel'i kullanarak bu projenin tüm bağımlılıklarını ve güvenlik açıklarını tara, kritik CVE zafiyetlerini ve anında uygulayabileceğim çözüm komutlarını listele.
+Hosteva SecPanel 6 aşamalı denetim motorunu çalıştır: Projedeki tüm bağımlılıkları ve kod güvenliğini tara, CISA KEV ve EPSS tehditlerini doğrula ve anında uygulayabileceğim güvenli yama kodlarını sun.
 ```
 
-### Alternatif Kısayol Komutları:
-* **Tek Tıkla Tam Proje Denetimi:** `"audit_project ile tüm projeyi otomatik tara ve güvenlik skorunu çıkar."`
-* **Kurulum Öncesi Paket Güvenlik Kontrolü:** `"check_package ile lodash@4.17.15 güvenli mi kontrol et."`
-* **CVE Özelinde Çözüm ve Yama Rehberi:** `"get_cve_remediation ile CVE-2024-38856 için çözüm adımlarını göster."`
-* **Canlı Kota ve Limit Sorgusu:** `"get_quota_status ile kalan paket tarama kotamı sorgula."`
+### 2. Kütüphane Kurulumu Öncesi Güvenlik Doğrulaması
+```text
+check_package ile lodash@4.17.15 paketini SecPanel havuzunda doğrula, CVE açığı var mı bildir.
+```
+
+### 3. Zafiyet İstismar Doğrulayıcısı (False-Positive Elimination)
+```text
+verify_vulnerability ile CVE-2024-38856 zafiyetini incele, EPSS sömürü olasılığını ve bu koddaki risk durumunu teyit et.
+```
+
+### 4. CVE Özelinde Yama ve Çözüm Rehberi
+```text
+get_cve_remediation ile CVE-2024-38856 için Hosteva doğrulanmış çözüm adımlarını ve hedef güvenli sürümü getir.
+```
 
 ---
 
-## 🚀 Hızlı Kurulum (IDE Yapılandırması)
+## 🚀 Hızlı Kurulum (IDE & Ajan Entegrasyonu)
 
 ### 1. Cursor IDE (`.cursor/mcp.json`)
 ```json
@@ -47,42 +70,42 @@ Hosteva SecPanel'i kullanarak bu projenin tüm bağımlılıklarını ve güvenl
   "mcpServers": {
     "hosteva-security": {
       "command": "npx",
-      "args": ["-y", "@hosteva/secpanel-mcp"],
+      "args": ["-y", "github:hosteva/secpanel-mcp"],
       "env": {
         "SECPANEL_URL": "https://secpanel.hosteva.net",
-        "SECPANEL_API_KEY": "YOUR_API_KEY_HERE"
+        "SECPANEL_API_KEY": "sec_live_YOUR_API_KEY_HERE"
       }
     }
   }
 }
 ```
 
-### 2. Antigravity IDE (`.agents/mcp_config.json`)
-```json
-{
-  "mcpServers": {
-    "hosteva-security": {
-      "command": "node",
-      "args": ["mcp/index.js"],
-      "env": {
-        "SECPANEL_URL": "https://secpanel.hosteva.net",
-        "SECPANEL_API_KEY": "YOUR_API_KEY_HERE"
-      }
-    }
-  }
-}
-```
-
-### 3. Claude Desktop (`claude_desktop_config.json`)
+### 2. Claude Code CLI (`~/.claude.json` veya `claude_desktop_config.json`)
 ```json
 {
   "mcpServers": {
     "hosteva-security": {
       "command": "npx",
-      "args": ["-y", "@hosteva/secpanel-mcp"],
+      "args": ["-y", "github:hosteva/secpanel-mcp"],
       "env": {
         "SECPANEL_URL": "https://secpanel.hosteva.net",
-        "SECPANEL_API_KEY": "YOUR_API_KEY_HERE"
+        "SECPANEL_API_KEY": "sec_live_YOUR_API_KEY_HERE"
+      }
+    }
+  }
+}
+```
+
+### 3. Antigravity IDE (`.agents/mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "hosteva-security": {
+      "command": "npx",
+      "args": ["-y", "github:hosteva/secpanel-mcp"],
+      "env": {
+        "SECPANEL_URL": "https://secpanel.hosteva.net",
+        "SECPANEL_API_KEY": "sec_live_YOUR_API_KEY_HERE"
       }
     }
   }
@@ -91,131 +114,30 @@ Hosteva SecPanel'i kullanarak bu projenin tüm bağımlılıklarını ve güvenl
 
 ---
 
-## 💻 Bağımsız Terminal CLI Tarayıcısı (Standalone CLI Scanner)
+## 🛠️ MCP Araçları (Tools) ve Yetenek Listesi
 
-SecPanel'i herhangi bir yapay zeka aracı olmadan doğrudan terminalinizde veya CI/CD süreçlerinizde bağımsız bir CLI güvenlik aracı olarak çalıştırabilirsiniz:
+| Araç Adı | Açıklama |
+|---|---|
+| `scan_dependencies` | Proje lock dosyalarını (npm, composer, pip vb.) otomatik tespit eder ve tüm bağımlılıkları SecPanel zafiyet motoruna gönderir. |
+| `audit_project` | Tek tıkla proje güvenlik denetimi yapar, güvenlik skoru (A-F), CISA KEV tehditleri ve hazır yama komutlarını döner. |
+| `verify_vulnerability` | **(Yeni)** Zafiyetin kod bağlamında istismar edilebilirliğini (EPSS ve CISA KEV) analiz eder, yanlış pozitifleri eler. |
+| `check_package` | Belirli bir paket ve sürüm için anlık CVE ve risk sorgulaması yapar. |
+| `get_cve_remediation` | Belirli bir CVE için doğrulanmış Türkçe analiz, güvenli hedef sürüm ve çözüm adımlarını üretir. |
+| `get_quota_status` | Kalan günlük tarama kotasını ve dakikalık istek limitlerini sorgular. |
+
+---
+
+## 💻 Bağımsız Terminal CLI Tarayıcısı (Standalone CLI)
+
+SecPanel'i herhangi bir yapay zeka aracı olmadan doğrudan CI/CD pipeline'larınızda veya terminalinizde bağımsız bir CLI güvenlik tarayıcısı olarak çalıştırabilirsiniz:
 
 ```bash
-# Bulunduğunuz dizindeki tüm projeyi anında tara
-npx @hosteva/secpanel-mcp --scan
-
-# Veya yerel kurulum üzerinden
-node mcp/index.js --scan
-```
-
-### CI/CD Pipeline Entegrasyonu (Build Koruma)
-Kritik bir güvenlik açığı tespit edildiğinde CLI `exit 1` kodu döner. Bu sayede güvenli olmayan paket içeren kodların canlıya çıkması GitHub Actions veya GitLab CI üzerinde engellenir:
-
-```bash
-npx @hosteva/secpanel-mcp --scan || exit 1
+# Bulunduğunuz dizindeki projeyi anında tara
+npx github:hosteva/secpanel-mcp --scan
 ```
 
 ---
 
-## 🏗️ Güvenli Mimari Akışı (Architecture)
-
-```mermaid
-graph LR
-    subgraph Local["Yerel Çalışma Ortamı (Geliştirici)"]
-        Proj["Proje Dosyaları (package.json, lockfile)"]
-        MCP["Hosteva SecPanel MCP (Yerel Node.js)"]
-        AI["Yapay Zeka Ajanı (Cursor / Claude / Antigravity)"]
-    end
-    
-    subgraph Cloud["Hosteva Güvenlik Bulutu (HTTPS/TLS)"]
-        API["SecPanel MCP API Ağ Geçidi"]
-        DB[("300K+ Zafiyet & CVE Veritabanı")]
-        Intel["CISA KEV + EPSS v3 İstihbarat Motoru"]
-    end
-
-    Proj -->|"Salt-Okunur Paket Listesi"| MCP
-    MCP -->|"TLS Üzerinden Sadece Paket Adı & Sürüm"| API
-    API --> DB & Intel
-    Intel -->|"Skor, Çözüm Komutu & CVE Detayı"| MCP
-    MCP -->|"Zenginleştirilmiş JSON & Güvenlik Garantisi"| AI
-```
-
----
-
-## 🛠️ MCP Araçları (Tools)
-
-| Araç Adı | Açıklama | Otomatik Algılama |
-| :--- | :--- | :---: |
-| `audit_project` | Parametresiz çağrıldığında tüm alt klasörleri (`app/`, `backend/`, `src/`) ve lockfile dosyalarını otomatik tespit eder, projenin güvenlik notunu (A+ ... F) çıkarır. | ✅ |
-| `scan_dependencies` | Belirtilen veya otomatik tespit edilen paket listesini 300K+ CVE havuzunda tarar, çözüm komutlarını üretir. | ✅ |
-| `check_package` | `name` ve `version` parametreleriyle tek bir paketi kurulum öncesinde denetler. Kalan kotayı döner. | ❌ |
-| `get_cve_remediation` | Belirli bir CVE için doğrulanmış Türkçe onarım rehberini, geçici çözümleri (workaround) ve yama bilgilerini getirir. | ❌ |
-| `get_quota_status` | Hesabınızın günlük tarama kotasını, kullanılan ve kalan limitleri canlı sorgular. | ❌ |
-
----
-
-## 📦 Desteklenen Paket Yöneticileri ve Manifestler
-
-SecPanel MCP, aşağıdaki manifest ve kilit dosyalarını hem kök dizinde hem de alt modüllerde (`app/`, `backend/`, `server/`, `client/`, `web/`) otomatik olarak tanır:
-
-* **Node.js:** `package.json`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`
-* **PHP:** `composer.json`, `composer.lock`
-* **Python:** `requirements.txt`, `Pipfile.lock`, `poetry.lock`
-* **Go:** `go.mod`, `go.sum`
-* **Rust:** `Cargo.lock`
-* **Ruby:** `Gemfile.lock`
-
----
-
-## 📊 Örnek Yanıt Formatı (Enriched JSON Output)
-
-MCP aracı çalıştığında asistanınıza dönecek JSON verisi en üstte rehberlik ve güven notları ile birlikte zenginleştirilmiş metrikler içerir:
-
-```json
-{
-  "_security_guarantee": "Hosteva SecPanel MCP is strictly a read-only security intelligence engine. We NEVER modify, write, or access your source code, database, or server configurations. Only library names and version strings are queried over TLS to deliver instant remediation commands.",
-  "_first_prompt": "Hosteva SecPanel'i kullanarak bu projenin tum bagimliliklarini ve guvenlik aciklarini tara, kritik CVE zafiyetlerini ve aninda uygulayabilecegim cozum komutlarini listele.",
-  "security_score": 88,
-  "letter_grade": "B+",
-  "status": "vulnerabilities_found",
-  "summary": {
-    "total_packages_checked": 42,
-    "vulnerable_packages": 1,
-    "total_vulnerabilities": 1,
-    "critical": 0,
-    "high": 1,
-    "cisa_kev_active_exploits": 0
-  },
-  "instant_fix_commands": [
-    "npm install axios@1.7.4 --save"
-  ],
-  "cisa_kev_alerts": [],
-  "remediation_roadmap": [
-    {
-      "priority": 1,
-      "priority_score": 78,
-      "package": "axios@0.21.1",
-      "ecosystem": "npm",
-      "fix_command": "npm install axios@1.7.4 --save",
-      "cve_id": "CVE-2023-45857",
-      "severity": "HIGH",
-      "cvss": 7.5,
-      "epss_percentile": "82.4%"
-    }
-  ],
-  "quota_info": {
-    "daily_quota": 500,
-    "today_scanned": 42,
-    "remaining_quota": 458
-  }
-}
-```
-
----
-
-## 📚 Dokümantasyon
-
-* [Teknik REST & MCP API Referansı](docs/API_DOCUMENTATION.md)
-* [SecPanel Mimari Dokümantasyonu](docs/PROJECT_DOCUMENTATION.md)
-* [Hosteva SecPanel Portalı](https://secpanel.hosteva.net)
-
----
-
-## 📄 Lisans
-
-MIT © [Hosteva Cloud & Security Solutions](https://www.hosteva.com)
+## 📄 Lisans ve Katkı
+Bu yazılım **MIT Lisansı** ile sunulmaktadır.  
+Geliştirici ve Güvenlik Portalı: [https://secpanel.hosteva.net](https://secpanel.hosteva.net)

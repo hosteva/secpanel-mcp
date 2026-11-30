@@ -1,0 +1,36 @@
+---
+description: "Hosteva SecPanel Enterprise Security Standards & Autonomous Audit Rules"
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# 🛡️ Hosteva SecPanel: Kurumsal Güvenlik ve Defansif Kodlama Kuralları
+
+Bu proje, **Hosteva SecPanel** kurumsal güvenlik mimarisi ve otonom denetim standartlarına tabidir. Kod yazarken, düzenlerken veya mimari tasarlarken aşağıdaki kurallara tavizsiz uyulacaktır:
+
+## 1. 🔒 Sıfır Sızıntı Kuralı (Zero Secret Leakage)
+- Kaynak kod, test, script, konfigürasyon veya markdown dosyalarına **ASLA** açık metin API anahtarı, veritabanı parolası, JWT secret veya Bearer token yazma.
+- Canlı anahtarlar daima `.env` veya işletim sistemi ortam değişkenlerinde tutulmalıdır.
+- Kodda yer tutucu gerekiyorsa sadece `sec_live_YOUR_API_KEY_HERE` kalıbını kullan.
+
+## 2. ⚡ Yeni Kütüphane Eklerken SecPanel Denetimi
+- Projeye `npm install`, `composer require` veya `pip install` ile yeni bir paket eklenmeden önce **MUTLAKA** Hosteva SecPanel MCP aracıyla kontrol edilmelidir:
+  ```json
+  // Hosteva MCP: check_package({ name: "paket-adi", version: "x.y.z", ecosystem: "npm" })
+  ```
+- Kritik veya yüksek CVE içeren paketlerin projeye dahil edilmesi kesinlikle engellenmelidir.
+
+## 3. 🛡️ Sıfır DOM Bilgi Sızıntısı (Zero DOM Leakage)
+- İstemci (Frontend) tarafında yetkisiz kullanıcıların görmemesi gereken butonlar, admin rotaları veya hassas aksiyonlar HTML içerisinde statik olarak bırakılamaz.
+- Tüm yetki kontrolleri JavaScript seviyesinde oturum izni (`hasPermission`) kontrol edilerek dinamik DOM render şeklinde üretilmelidir.
+
+## 4. 💉 Enjeksiyon & Girdi Güvenliği (Input Sanitization)
+- **SQL / NoSQL:** Dinamik string birleştirme (`"WHERE id=" + id`) kesinlikle yasaktır. Daima parametrik sorgu (`?` veya `$1`) kullan.
+- **Komut Yürütme:** Kullanıcı girdisi `child_process.exec`, `system()`, `eval()` veya `shell_exec` fonksiyonlarına asla doğrudan geçirilemez. Mümkünse `execFile` ile parametrik dizi olarak çalıştır.
+- **XSS & Template:** İstemciye basılan her dinamik değer HTML entity encode (`escHtml`) edilerek DOM'a verilmelidir.
+
+## 5. 🔍 Otonom Denetim İstendiğinde
+- Kullanıcı güvenlik denetimi, kod inceleme veya açık taraması talep ettiğinde:
+  1. `audit_project` veya `scan_dependencies` ile projedeki tüm bağımlılıkları tara.
+  2. Tespit edilen CVE'ler için `get_cve_remediation` ve `verify_vulnerability` çağrıları yaparak doğrulanmış çözümü çek.
+  3. Kod seviyesindeki güvenlik zafiyetlerini (SQLi, IDOR, XSS, CSRF) incele ve doğrudan güvenli kod diff'i üret.
