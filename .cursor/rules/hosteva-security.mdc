@@ -8,6 +8,11 @@ alwaysApply: true
 
 Bu proje, **Hosteva SecPanel** kurumsal güvenlik mimarisi ve otonom denetim standartlarına tabidir. Kod yazarken, düzenlerken veya mimari tasarlarken aşağıdaki kurallara tavizsiz uyulacaktır:
 
+## 0. 🧠 Sıfır Halüsinasyon Kuralı (Zero-Hallucination & Evidence Grounding)
+- **Asla Uydurma CVE Üretme:** Hosteva SecPanel MCP araçlarından (`check_package`, `audit_project`, `scan_dependencies`) resmi olarak dönmeyen hiçbir CVE veya güvenlik açığını var gibi raporlama.
+- **Tahminle Sürüm Yazma:** Kütüphane güncellemelerinde kafadan sürüm numarası uydurma; yalnızca `get_cve_remediation` veya `verify_vulnerability` çıktısındaki doğrulanmış `safe_versions` hedef sürümünü kullan.
+- **Gerçek Kilit Dosyasına Bak:** Zafiyet tespiti yaparken `package.json` içindeki `^` aralıklarına değil; `package-lock.json` veya `composer.lock` içindeki fiilen kurulu sürüme bak.
+
 ## 1. 🔒 Sıfır Sızıntı Kuralı (Zero Secret Leakage)
 - Kaynak kod, test, script, konfigürasyon veya markdown dosyalarına **ASLA** açık metin API anahtarı, veritabanı parolası, JWT secret veya Bearer token yazma.
 - Canlı anahtarlar daima `.env` veya işletim sistemi ortam değişkenlerinde tutulmalıdır.
@@ -32,5 +37,5 @@ Bu proje, **Hosteva SecPanel** kurumsal güvenlik mimarisi ve otonom denetim sta
 ## 5. 🔍 Otonom Denetim İstendiğinde
 - Kullanıcı güvenlik denetimi, kod inceleme veya açık taraması talep ettiğinde:
   1. `audit_project` veya `scan_dependencies` ile projedeki tüm bağımlılıkları tara.
-  2. Tespit edilen CVE'ler için `get_cve_remediation` ve `verify_vulnerability` çağrıları yaparak doğrulanmış çözümü çek.
-  3. Kod seviyesindeki güvenlik zafiyetlerini (SQLi, IDOR, XSS, CSRF) incele ve doğrudan güvenli kod diff'i üret.
+  2. Tespit edilen CVE'ler için `get_cve_remediation` ve `verify_vulnerability` çağrıları yaparak doğrulanmış kanıtları çek.
+  3. Kod seviyesindeki güvenlik zafiyetlerini (SQLi, IDOR, XSS, CSRF) incele ve doğrudan güvenli, sözdizimi doğrulanmış kod diff'i üret.

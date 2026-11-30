@@ -1069,7 +1069,7 @@ if (process.argv.includes('--scan') || process.argv.includes('scan') || process.
                 role: 'user',
                 content: {
                   type: 'text',
-                  text: 'Hosteva SecPanel 6 Aşamalı Otonom Denetim Motorunu başlat:\n1. Mimari Keşif ve Giriş Noktaları Haritalaması\n2. Güven Sınırları ve Leke Analizi (Taint Tracing)\n3. Hosteva MCP audit_project ile Canlı CVE & EPSS Taraması\n4. İstismar Doğrulama ve Yanlış Pozitiflerin Elenmesi\n5. Sıfır Hata Yama ve Drop-in Kod İyileştirmesi\n6. .secpanel/audit_ledger.json Defterinin Oluşturulması.'
+                  text: 'Hosteva SecPanel 6 Aşamalı Otonom Denetim Motorunu başlat:\n1. Mimari Keşif ve Giriş Noktaları Haritalaması\n2. Güven Sınırları ve Leke Analizi (Taint Tracing)\n3. Hosteva MCP audit_project ile Canlı CVE & EPSS Taraması (SIFIR HALÜSİNASYON: Yalnızca MCP çıktısındaki doğrulanmış kanıtları ve kilitli sürümleri baz al, hayali CVE uydurma)\n4. İstismar Doğrulama ve Yanlış Pozitiflerin Elenmesi (verify_vulnerability ile teyit et)\n5. Sıfır Hata Yama (Yalnızca get_cve_remediation tarafından dönen doğrulanmış safe_versions değerini kullan)\n6. .secpanel/audit_ledger.json Defterinin Oluşturulması.'
                 }
               }
             ]
